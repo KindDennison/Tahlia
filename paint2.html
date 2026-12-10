@@ -25,7 +25,7 @@
   select, button, input { font-family: inherit; }
 
   /* ═══════════════════════════════════
-     PORTRAIT — stacked, body scrolls
+     PORTRAIT - stacked, body scrolls
   ═══════════════════════════════════ */
 
   /* outer wrapper: just a centred column */
@@ -38,7 +38,7 @@
     width: 100%;
   }
 
-  /* picker column — full width in portrait */
+  /* picker column - full width in portrait */
   #pickerCol {
     display: flex;
     flex-direction: column;
@@ -47,7 +47,7 @@
     max-width: 540px;
   }
 
-  /* canvas column — centred, full width */
+  /* canvas column - centred, full width */
   #canvasCol {
     display: flex;
     flex-direction: column;
@@ -159,7 +159,7 @@
     display: block;
   }
 
-  /* ── Palette — same width as canvas, wraps neatly ── */
+  /* ── Palette - same width as canvas, wraps neatly ── */
   #palette {
     display: flex;
     flex-wrap: wrap;
@@ -217,7 +217,7 @@
   }
 
   /* ═══════════════════════════════════════════════
-     LANDSCAPE — two columns, nothing scrolls
+     LANDSCAPE - two columns, nothing scrolls
      Left: picker  |  Right: title + canvas + tools
   ═══════════════════════════════════════════════ */
   @media (orientation: landscape) {
@@ -475,6 +475,10 @@
     <option value="rose">Rose</option>
     <option value="sunflower">Sunflower</option>
     <option value="tulip">Tulip</option>
+    <option value="reindeer">Reindeer</option>
+    <option value="santa">Santa</option>
+    <option value="snowman">Snowman</option>
+    <option value="bauble">Bauble</option>
   </select>
 
 </div>
@@ -498,6 +502,7 @@
       <button id="deleteSafari" class="danger">Delete safari drawings</button>
       <button id="deleteHouse" class="danger">Delete house drawings</button>
       <button id="deleteFlowers" class="danger">Delete flower drawings</button>
+      <button id="deleteChristmas" class="danger">Delete christmas drawings</button>
       <button id="deleteAll" class="danger">Delete ALL drawings</button>
       <button id="closeAdmin2">Close</button>
     </div>
@@ -546,7 +551,7 @@ const creaturesCol = collection(db, "creatures");
 const ADMIN_PIN = "1234";          // change this
 const IMG_PATH  = "./images/";     // where the outline PNGs live
 
-/* Habitat definitions — drives the tab bar and animal grid */
+/* Habitat definitions - drives the tab bar and animal grid */
 const HABITATS = [
   {
     id: "garden",
@@ -582,6 +587,13 @@ const HABITATS = [
     emoji: "🌸",
     color: "#e91e8c",
     animals: ["rose","sunflower","tulip"]
+  },
+  {
+    id: "christmas",
+    label: "Christmas",
+    emoji: "🎄",
+    color: "#c62828",
+    animals: ["reindeer","santa","snowman","bauble"]
   }
 ];
 
@@ -591,7 +603,8 @@ const VERBS = {
   fish:"swim",      turtle:"swim",    jellyfish:"swim", shark:"swim",
   lion:"roam",      zebra:"roam",     rhino:"roam",    elephant:"roam",
   cat:"play",       dog:"play",       hamster:"play",  snake:"slither",
-  rose:"bloom",     sunflower:"bloom",  tulip:"bloom"
+  rose:"bloom",     sunflower:"bloom",  tulip:"bloom",
+  reindeer:"prance", santa:"wave",    snowman:"dance", bauble:"twinkle"
 };
 
 const EMOJI = {
@@ -599,7 +612,8 @@ const EMOJI = {
   fish:"🐟", turtle:"🐢", jellyfish:"🪼", shark:"🦈",
   lion:"🦁", zebra:"🦓", rhino:"🦏", elephant:"🐘",
   cat:"🐱", dog:"🐶", hamster:"🐹", snake:"🐍",
-  rose:"🌹", sunflower:"🌻", tulip:"🌷"
+  rose:"🌹", sunflower:"🌻", tulip:"🌷",
+  reindeer:"🦌", santa:"🎅", snowman:"⛄", bauble:"🔴"
 };
 
 const COLOURS = [
@@ -748,7 +762,7 @@ sizeInp.addEventListener('input', () => {
 updatePreview();
 
 /* ============================================================
-   CANVAS SIZING  — measures available space, never overflows
+   CANVAS SIZING - measures available space, never overflows
    ============================================================ */
 function sizeCanvas() {
   const isLandscape = window.innerWidth > window.innerHeight;
@@ -988,7 +1002,8 @@ const HABITAT = {
   fish:"aquarium",    turtle:"aquarium", jellyfish:"aquarium", shark:"aquarium",
   lion:"safari",      zebra:"safari",    rhino:"safari",  elephant:"safari",
   cat:"house",        dog:"house",       hamster:"house", snake:"house",
-  rose:"flowers",    sunflower:"flowers", tulip:"flowers"
+  rose:"flowers",    sunflower:"flowers", tulip:"flowers",
+  reindeer:"christmas", santa:"christmas", snowman:"christmas", bauble:"christmas"
 };
 
 sendBtn.addEventListener('click', async () => {
@@ -1070,7 +1085,7 @@ unlockAdmin.onclick = () => {
   }
 };
 
-/* Bulk delete — skips any document where saved === true */
+/* Bulk delete - skips any document where saved === true */
 async function deleteByQuery(q, label) {
   if (!confirm(`Are you sure you want to delete ${label}? Saved drawings will be kept.`)) return;
   adminStatus.textContent = "Deleting…";
@@ -1099,6 +1114,9 @@ document.getElementById('deleteFlowers').onclick = async () => {
 };
 document.getElementById('deleteHouse').onclick = async () => {
   await deleteByQuery(query(creaturesCol, where("habitat","==","house")), "all house drawings");
+};
+document.getElementById('deleteChristmas').onclick = async () => {
+  await deleteByQuery(query(creaturesCol, where("habitat","==","christmas")), "all christmas drawings");
 };
 document.getElementById('loadRecent').onclick = loadRecentDrawings;
 
@@ -1146,7 +1164,7 @@ async function loadRecentDrawings() {
     saveBtn.onclick = async () => {
       const newSaved = !isSaved;
       await updateDoc(doc(db, "creatures", d.id), { saved: newSaved });
-      adminStatus.textContent = newSaved ? "Drawing saved — protected from bulk delete." : "Drawing unsaved.";
+      adminStatus.textContent = newSaved ? "Drawing saved - protected from bulk delete." : "Drawing unsaved.";
       loadRecentDrawings();
     };
 
@@ -1171,7 +1189,7 @@ async function loadRecentDrawings() {
   });
 
   const savedCount = snap.docs.filter(d => d.data().saved).length;
-  adminStatus.textContent = `Loaded ${snap.size} drawing(s)${savedCount ? ` — ${savedCount} saved` : ''}.`;
+  adminStatus.textContent = `Loaded ${snap.size} drawing(s)${savedCount ? ` - ${savedCount} saved` : ''}.`;
 }
 
 /* ============================================================
